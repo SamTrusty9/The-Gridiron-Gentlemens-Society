@@ -2259,10 +2259,10 @@ function renderHomeWeeklyHighsWidget(){
   for(let w=1; w<=totalWeeks; w++){
     if(byWeek[w]){
       const top = byWeek[w].reduce((best,r)=> r['Points For']>best['Points For'] ? r : best);
-      const m = DATA.managers.find(m=>m.name===top.Team);
+      const m = DATA.managers.find(m=>m.name===top.Team || m.team===top.Team);
       body.push(`<tr>
         <td class="mono">${w}</td>
-        <td class="mgr" onclick="showView('organization');openFranchise('${m?m.id:''}')">${top.Team}</td>
+        <td class="mgr" onclick="showView('organization');openFranchise('${m?m.id:''}')">${m ? m.name : top.Team}${m && m.team!==m.name ? ` <span style="color:var(--ink-faint);font-size:11px;">(${m.team})</span>` : ''}</td>
         <td class="mono" style="color:var(--gold);">${fmt2(top['Points For'])}</td>
       </tr>`);
     } else {
@@ -3313,7 +3313,13 @@ function closeFranchiseDetail(){
 }
 
 // ================= DIVISIONS =================
-let currentDivisionPeriod = 'all';
+let currentDivisionPeriod = '2026';
+// Verified 2026 standings through Week 11 (Nov 24, 2026 ESPN pull): record + division record + PF per manager.
+const DIV_STANDINGS_2026 = {
+  'I':   [ {id:'kaden-smith', rec:'8-3', divRec:'3-2', pf:1424.46}, {id:'chase-potter', rec:'6-5', divRec:'5-0', pf:1329.14}, {id:'gavin-chowen', rec:'4-7', divRec:'1-4', pf:1192.74}, {id:'britton-anderson', rec:'3-8', divRec:'1-4', pf:1148.84} ],
+  'II':  [ {id:'rollin-rockett', rec:'9-2', divRec:'4-1', pf:1422.06, clinched:true}, {id:'tyson-garff', rec:'5-6', divRec:'2-3', pf:1294.34}, {id:'sam-trusty', rec:'3-8', divRec:'2-3', pf:1110.82}, {id:'garrett-larson', rec:'3-8', divRec:'2-3', pf:1215.26} ],
+  'III': [ {id:'jeffrey-taylor', rec:'7-4', divRec:'2-3', pf:1504.20}, {id:'carston-christensen', rec:'7-4', divRec:'3-2', pf:1451.16}, {id:'oliver-iverson', rec:'6-5', divRec:'2-3', pf:1207.62}, {id:'brandon-evans', rec:'5-6', divRec:'3-2', pf:1238.50} ]
+};
 function selectDivisionPeriod(p){
   currentDivisionPeriod = p;
   renderDivisions();
@@ -3323,7 +3329,7 @@ function renderDivisions(){
   const dpd = DATA.divisionPowerData;
   if(!dd) return;
   document.getElementById('divisionsNote').innerHTML =
-    `<b>Heads up:</b> ${dd.note}`;
+    `<b>2026 standings through Week 11</b> (updated Nov 24, 2026). Division records are each manager's record against their own division this season. Jacking Goff has clinched Division II and a playoff berth.`;
 
   const divOrder = ['I','II','III'];
   const periods = [['all','All Time'],['2026','2026'],['2025','2025'],['2024','2024'],['2023','2023']];
@@ -3334,22 +3340,22 @@ function renderDivisions(){
   document.getElementById('divisionCardsMain').innerHTML = divOrder.map(div=>{
     const d = DATA.divisions[div];
     const combined = dd.combined[div];
-    const ranked = dd.withinDivision[div];
+    const ranked = DIV_STANDINGS_2026[div];
+    const p26 = (dpd && dpd.periods['2026']) ? dpd.periods['2026'].divisions[div] : null;
     const rivalryText = d.rivalries.map(r=>`${nameOf(r[0])} vs ${nameOf(r[1])}`).join(' · ');
     return `<div class="division-card">
       <div class="div-name">${d.name}</div>
-      <div class="div-record">${combined.w}-${combined.l} all-time · ${(combined.winPct*100).toFixed(1)}% · ${dd.titles[div]} title${dd.titles[div]===1?'':'s'}</div>
+      <div class="div-record">${p26 ? `${p26.w}-${p26.l} in 2026 · ${(p26.winPct*100).toFixed(1)}% · ${p26.avgPF.toFixed(1)} PF/gm` : ''}</div>
       <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;padding:0 0 4px;">
         <span>Manager</span><span>Overall | Vs. Division</span>
       </div>
       ${ranked.map((r,i)=>{
-        const idr = DATA.intraDivisionRecord[r.id];
-        const idrStr = idr ? `${idr.w}-${idr.l} div` : '';
+        const mgr = byId(r.id);
         return `<div class="division-member" onclick="showView('organization');openFranchise('${r.id}')">
-        <span><span class="dm-rank">#${i+1}</span><span class="dm-name">${nameOf(r.id)}</span></span>
-        <span class="dm-stats">${r.record} <span style="color:var(--ink-faint);">|</span> ${idrStr}</span>
+        <span><span class="dm-rank">#${i+1}</span><span class="dm-name">${nameOf(r.id)}</span>${r.clinched ? ' <span style="color:var(--gold);font-size:10px;font-family:\'IBM Plex Mono\',monospace;">CLINCHED</span>' : ''}<br><span style="color:var(--ink-faint);font-size:11px;">${mgr ? mgr.team : ''}</span></span>
+        <span class="dm-stats">${r.rec} <span style="color:var(--ink-faint);">|</span> ${r.divRec} div</span>
       </div>`;}).join('')}
-      <div class="division-rivalry-tag">RIVALRIES<br>${rivalryText}</div>
+      <div class="division-rivalry-tag">ALL-TIME (RETROACTIVE GROUPINGS)<br>${combined.w}-${combined.l} · ${dd.titles[div]} title${dd.titles[div]===1?'':'s'}<br><br>RIVALRIES<br>${rivalryText}</div>
     </div>`;
   }).join('');
 
@@ -3596,6 +3602,46 @@ function buildPlayerIndex(){
   PLAYER_INDEX_CACHE = players;
   return players;
 }
+let POS_RANK_CACHE = null;
+// Current positional rank for the 2026 season: players ranked at their position by total
+// fantasy points across every lineup appearance (starters + bench) in DATA.weeklyLineups.
+// Data-driven: as new weeks are added it tracks the current rank, and once the season ends
+// the same computation simply yields each player's final positional finish.
+function buildPositionalRanks2026(){
+  if(POS_RANK_CACHE) return POS_RANK_CACHE;
+  const totals = {}; // normalized name -> {points, position}
+  Object.keys(DATA.weeklyLineups).forEach(mid=>{
+    const y2026 = (DATA.weeklyLineups[mid] || {})['2026'];
+    if(!y2026) return;
+    Object.keys(y2026).forEach(week=>{
+      ((y2026[week] || {}).players || []).forEach(pl=>{
+        if(!pl.player || pl.player === 'Empty' || typeof pl.points !== 'number') return;
+        const key = normalizePlayerName(pl.player);
+        if(!totals[key]) totals[key] = {points: 0, position: pl.position};
+        totals[key].points += pl.points;
+        if(pl.position) totals[key].position = pl.position;
+      });
+    });
+  });
+  const byPos = {};
+  Object.entries(totals).forEach(([key,t])=>{
+    if(!t.position) return;
+    (byPos[t.position] = byPos[t.position] || []).push([key, t.points]);
+  });
+  const ranks = {};
+  Object.entries(byPos).forEach(([pos, arr])=>{
+    arr.sort((a,b)=> b[1]-a[1]);
+    arr.forEach(([key, pts], i)=>{ ranks[key] = {rank: i+1, position: pos, points: pts, pool: arr.length}; });
+  });
+  POS_RANK_CACHE = ranks;
+  return ranks;
+}
+function positionalRankLabel(key){
+  const r = buildPositionalRanks2026()[key];
+  if(!r) return '';
+  const posLabel = r.position === 'D/ST' ? 'DST' : r.position;
+  return posLabel + r.rank;
+}
 function onPlayerSearchInput(){
   const q = document.getElementById('playerSearchInput').value.trim().toLowerCase();
   const resultsEl = document.getElementById('playerSearchResults');
@@ -3609,7 +3655,7 @@ function onPlayerSearchInput(){
     ? matches.map(([key,data])=>
         `<div class="player-search-result" onclick="selectSearchedPlayer('${key}')">
           <span class="psr-name">${data.displayName}</span>
-          <span class="psr-meta">${data.position || ''}</span>
+          <span class="psr-meta">${positionalRankLabel(key) || (data.position || '')}</span>
         </div>`).join('')
     : `<div class="player-search-empty">No players found on any roster.</div>`;
   resultsEl.classList.add('open');
@@ -3646,7 +3692,7 @@ function openPlayerDetail(key){
   const yearPills = ['All', ...ALL_YEARS].map(y=>
     `<button class="pill ${y===currentPlayerSearchYear?'active':''}" onclick="selectPlayerSearchYear('${y}')">${y}</button>`).join('');
   let bodyHtml = `<div class="player-detail-header">
-    <h2 class="player-detail-name">${data.displayName}<span class="player-detail-pos-tag">${data.position||'—'}</span></h2>
+    <h2 class="player-detail-name">${data.displayName}<span class="player-detail-pos-tag">${data.position||'—'}</span>${positionalRankLabel(key) ? `<span class="player-detail-pos-tag" style="color:var(--gold);background:rgba(201,162,39,0.12);" title="Current 2026 rank at this position, by total points in league lineups through the latest week on file">${positionalRankLabel(key)} in 2026</span>` : ''}</h2>
   </div>
   <div class="pillbar" style="margin-bottom:20px;">${yearPills}</div>`;
 
@@ -3657,6 +3703,8 @@ function openPlayerDetail(key){
     anySeason = true;
 
     const seasonPF = yearApps.reduce((s,a)=> s + (a.starter==='Y' && a.points!==null ? a.points : 0), 0);
+    const posRank2026 = (year === '2026') ? buildPositionalRanks2026()[key] : null;
+    const posRankChip = posRank2026 ? `<div class="pds-chip"><span class="pds-chip-lbl">2026 Positional Rank</span><span class="pds-chip-val" style="color:var(--gold);">${(posRank2026.position === 'D/ST' ? 'DST' : posRank2026.position)}${posRank2026.rank}</span></div>` : '';
     const pick = (DATA.drafts[year]||[]).find(p=>normalizePlayerName(p.Player)===key);
     let draftHtml;
     if(pick){
@@ -3670,6 +3718,7 @@ function openPlayerDetail(key){
       </div>
       <div class="player-draft-stats">
         <div class="pds-chip"><span class="pds-chip-lbl">Starting Lineup Pts</span><span class="pds-chip-val" style="color:var(--gold);">${fmt2(seasonPF)}</span></div>
+        ${posRankChip}
         <div class="pds-chip"><span class="pds-chip-lbl">Drafted As</span><span class="pds-chip-val">${pick.PositionDraftOrder || '—'}</span></div>
         <div class="pds-chip"><span class="pds-chip-lbl">Finished As</span><span class="pds-chip-val" style="color:var(--turf-bright);">${pick.PositionFinish || '—'}</span></div>
       </div>`;
@@ -3677,6 +3726,7 @@ function openPlayerDetail(key){
       draftHtml = `<div class="player-draft-line"><span class="pdl-tag">Not Drafted</span><span style="color:var(--ink-faint);font-size:13px;">Added via waiver/free agency this season</span></div>
       <div class="player-draft-stats">
         <div class="pds-chip"><span class="pds-chip-lbl">Starting Lineup Pts</span><span class="pds-chip-val" style="color:var(--gold);">${fmt2(seasonPF)}</span></div>
+        ${posRankChip}
       </div>`;
     }
 
