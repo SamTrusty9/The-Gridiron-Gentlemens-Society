@@ -917,6 +917,36 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
   text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-dim);cursor:pointer;padding-top:12px;border-top:1px solid var(--line);}
 .widget-more:hover{color:var(--turf-bright);}
 .widget-empty{color:var(--ink-faint);font-size:13px;text-align:center;padding:22px 6px;line-height:1.5;}
+/* ---- Home leaders graphic (added Dec 4, 2026) ---- */
+.leaders-wrap{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start;}
+@media(max-width:860px){.leaders-wrap{grid-template-columns:1fr;}}
+.leaders-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;}
+.leaders-panel h3{font-size:18px;margin-bottom:10px;}
+.leader-row{display:flex;align-items:center;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line);}
+.leader-row:last-child{border-bottom:none;padding-bottom:2px;}
+.leader-rank{font-family:'Anton',sans-serif;font-size:30px;color:var(--gold);min-width:36px;text-align:center;line-height:1;}
+.leader-main{flex:1;min-width:0;}
+.leader-name{font-family:'Anton',sans-serif;font-size:19px;letter-spacing:0.02em;cursor:pointer;color:var(--ink);}
+.leader-name:hover{color:var(--gold);}
+.leader-owner{font-size:13px;color:var(--ink-dim);margin-top:3px;}
+.lo-name{color:var(--gold);cursor:pointer;font-weight:600;}
+.lo-name:hover{text-decoration:underline;}
+.pos-chip{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.06em;padding:3px 8px;border-radius:999px;color:#10131a;margin-left:8px;vertical-align:2px;}
+.leader-points{font-family:'IBM Plex Mono',monospace;font-size:17px;color:var(--ink);text-align:right;white-space:nowrap;}
+.leader-points .lp-sub{display:block;font-size:10px;color:var(--ink-faint);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+.start-badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-left:8px;white-space:nowrap;vertical-align:2px;}
+.start-badge.started{color:var(--turf-bright);border:1px solid var(--turf-bright);}
+.start-badge.bench{color:var(--ink-faint);border:1px solid var(--line);}
+.pos-leader-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:520px){.pos-leader-grid{grid-template-columns:1fr;}}
+.pos-leader-card{border:1px solid var(--line);border-radius:8px;padding:14px;}
+.pos-leader-card .plc-pos{font-family:'Anton',sans-serif;font-size:14px;letter-spacing:0.05em;}
+.pos-leader-card .plc-name{font-family:'Anton',sans-serif;font-size:18px;margin-top:6px;cursor:pointer;color:var(--ink);}
+.pos-leader-card .plc-name:hover{color:var(--gold);}
+.pos-leader-card .plc-pts{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--ink);margin-top:2px;}
+.pos-leader-card .plc-owner{font-size:12px;color:var(--ink-dim);margin-top:7px;line-height:1.5;}
+.pos-leader-card .start-badge{margin-left:0;margin-top:6px;vertical-align:baseline;}
+.leaders-stamp{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:0.06em;margin-top:14px;text-transform:uppercase;}
 .nl-excerpt{color:var(--ink-dim);font-size:13.5px;line-height:1.6;margin:6px 0 0;}
 .nl-toggle-btn{background:none;border:none;width:100%;font-family:'IBM Plex Mono',monospace;}
 
@@ -1045,6 +1075,13 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
         <span id="heroUpdated"></span>
       </div>
     </div>
+
+    <div class="home-section">
+      <h2 class="section-title" style="margin-bottom:6px;">League Leaders</h2>
+      <p class="section-sub" id="homeLeadersSub" style="margin-bottom:16px;"></p>
+      <div id="homeLeadersGraphic"></div>
+    </div>
+
 
     <div class="home-section">
       <div class="widget-card">
@@ -1886,9 +1923,92 @@ function renderCountdown(){
 }
 
 // Bump this whenever the site content changes — shown in the "Updated" line on Home.
-const SITE_LAST_UPDATED = 'December 4, 2026';
+const SITE_LAST_UPDATED = 'December 4, 2026, 11:46 AM MT';
 
 // ================= HOME =================
+/* ===== LEADERS_GRAPHIC_DATA:BEGIN =====
+   Front-page "League Leaders" graphic (added Dec 4, 2026). Every number the
+   graphic shows lives in this one object — to refresh it for a new week (or a
+   partial current week), replace the values below (throughWeek, updatedLabel,
+   topFive, positionLeaders) and nothing else needs to change; the renderer
+   reads only this object. Points are season-to-date through the stated week,
+   computed from DATA.weeklyLineups with the same math as
+   buildPositionalRanks2026() (all lineup appearances, starters + bench).
+   Owner = the manager holding the player in the latest tracked week;
+   started = whether that owner started them in that week. ===== */
+const LEADERS_GRAPHIC_2026 = {
+  season: 2026,
+  throughWeek: 12,
+  updatedLabel: 'December 4, 2026, 11:46 AM MT',
+  topFive: [
+    {player:'Jahmyr Gibbs', key:'jahmyr gibbs', position:'RB', rankLabel:'RB1', points:312.1, ownerId:'chase-potter', ownerName:'Chase Potter', ownerTeam:'Lamb Chops', started:true, week:12},
+    {player:'Jaxon Smith-Njigba', key:'jaxon smith-njigba', position:'WR', rankLabel:'WR1', points:289.96, ownerId:'carston-christensen', ownerName:'Carston Christensen', ownerTeam:'Ascension', started:true, week:12},
+    {player:'Dak Prescott', key:'dak prescott', position:'QB', rankLabel:'QB1', points:263.3, ownerId:'kaden-smith', ownerName:'Kaden Smith', ownerTeam:'JadenSmith99', started:true, week:12},
+    {player:'Chuba Hubbard', key:'chuba hubbard', position:'RB', rankLabel:'RB2', points:250.8, ownerId:'chase-potter', ownerName:'Chase Potter', ownerTeam:'Lamb Chops', started:true, week:12},
+    {player:'CeeDee Lamb', key:'ceedee lamb', position:'WR', rankLabel:'WR2', points:248.2, ownerId:'chase-potter', ownerName:'Chase Potter', ownerTeam:'Lamb Chops', started:true, week:12}
+  ],
+  positionLeaders: [
+    {position:'QB', player:'Dak Prescott', key:'dak prescott', rankLabel:'QB1', points:263.3, ownerId:'kaden-smith', ownerName:'Kaden Smith', ownerTeam:'JadenSmith99', started:true, week:12},
+    {position:'RB', player:'Jahmyr Gibbs', key:'jahmyr gibbs', rankLabel:'RB1', points:312.1, ownerId:'chase-potter', ownerName:'Chase Potter', ownerTeam:'Lamb Chops', started:true, week:12},
+    {position:'WR', player:'Jaxon Smith-Njigba', key:'jaxon smith-njigba', rankLabel:'WR1', points:289.96, ownerId:'carston-christensen', ownerName:'Carston Christensen', ownerTeam:'Ascension', started:true, week:12},
+    {position:'TE', player:'Trey McBride', key:'trey mcbride', rankLabel:'TE1', points:196.1, ownerId:'carston-christensen', ownerName:'Carston Christensen', ownerTeam:'Ascension', started:true, week:12}
+  ]
+};
+/* ===== LEADERS_GRAPHIC_DATA:END ===== */
+
+function leaderPosColor(pos){
+  return {'QB':'var(--medal-qb)','RB':'var(--medal-rb)','WR':'var(--medal-wr)','TE':'var(--medal-te)'}[pos] || 'var(--gold)';
+}
+function leaderStartBadge(e){
+  return e.started
+    ? `<span class="start-badge started">Started Wk ${e.week}</span>`
+    : `<span class="start-badge bench">Bench Wk ${e.week}</span>`;
+}
+function leaderOwnerHtml(e){
+  return `<span class="lo-name" onclick="showView('organization');openFranchise('${e.ownerId}')">${e.ownerName}</span> &middot; ${e.ownerTeam}`;
+}
+function openLeaderPlayer(key){
+  showView('player-search');
+  selectSearchedPlayer(key);
+}
+function renderHomeLeadersWidget(){
+  const el = document.getElementById('homeLeadersGraphic');
+  if(!el) return;
+  const L = LEADERS_GRAPHIC_2026;
+  const sub = document.getElementById('homeLeadersSub');
+  if(sub) sub.textContent = `The season's highest scorers and the top player at every position \u2014 through Week ${L.throughWeek}.`;
+  const topRows = L.topFive.map((e,i)=>`
+    <div class="leader-row">
+      <div class="leader-rank">${i+1}</div>
+      <div class="leader-main">
+        <span class="leader-name" onclick="openLeaderPlayer('${e.key}')">${e.player}</span><span class="pos-chip" style="background:${leaderPosColor(e.position)};">${e.rankLabel}</span>${leaderStartBadge(e)}
+        <div class="leader-owner">${leaderOwnerHtml(e)}</div>
+      </div>
+      <div class="leader-points">${e.points.toFixed(2)}<span class="lp-sub">Season pts</span></div>
+    </div>`).join('');
+  const posCards = L.positionLeaders.map(e=>`
+    <div class="pos-leader-card" style="border-top:3px solid ${leaderPosColor(e.position)};">
+      <div class="plc-pos" style="color:${leaderPosColor(e.position)};">${e.rankLabel} \u2014 Position Leader</div>
+      <div class="plc-name" onclick="openLeaderPlayer('${e.key}')">${e.player}</div>
+      <div class="plc-pts">${e.points.toFixed(2)} pts</div>
+      <div class="plc-owner">${leaderOwnerHtml(e)}<br>${leaderStartBadge(e)}</div>
+    </div>`).join('');
+  el.innerHTML = `
+    <div class="leaders-wrap">
+      <div class="leaders-panel">
+        <span class="eyebrow">Season Scoring Leaders</span>
+        <h3>Top Five Players</h3>
+        ${topRows}
+      </div>
+      <div class="leaders-panel">
+        <span class="eyebrow">Best at Each Position</span>
+        <h3>Position Leaders</h3>
+        <div class="pos-leader-grid">${posCards}</div>
+      </div>
+    </div>
+    <div class="leaders-stamp">Through Week ${L.throughWeek} &middot; Last updated ${L.updatedLabel}</div>`;
+}
+
 function renderHome(){
   const r = DATA.rules.overview;
   document.getElementById('heroEstablished').textContent = `Established ${r.founded}`;
@@ -1904,6 +2024,7 @@ function renderHome(){
   renderHomeWeeklyHighsWidget();
   renderGamblingHomeWidget();
   renderNewsletterHomeWidget();
+  renderHomeLeadersWidget();
 }
 
 function renderHomeAvatarGrid(){
