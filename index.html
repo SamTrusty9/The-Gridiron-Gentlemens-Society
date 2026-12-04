@@ -948,6 +948,23 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
 .wk-leader-box.champ .wlb-owner{font-size:14px;}
 .champ-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--gold);color:#10131a;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 12px;border-radius:999px;white-space:nowrap;z-index:2;}
 .leaders-stamp{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:0.06em;margin-top:14px;text-transform:uppercase;}
+.start-badge.mini{font-size:8.5px;padding:1px 6px;letter-spacing:0.04em;}
+.wk-top5-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-top:10px;}
+.wk-top5-row.champ-0{grid-template-columns:1.45fr 1fr 1fr 1fr;}
+.wk-top5-row.champ-1{grid-template-columns:1fr 1.45fr 1fr 1fr;}
+.wk-top5-row.champ-2{grid-template-columns:1fr 1fr 1.45fr 1fr;}
+.wk-top5-row.champ-3{grid-template-columns:1fr 1fr 1fr 1.45fr;}
+@media(max-width:860px){.wk-top5-row,.wk-top5-row.champ-0,.wk-top5-row.champ-1,.wk-top5-row.champ-2,.wk-top5-row.champ-3{grid-template-columns:1fr;}}
+.wk-top5-col{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 13px 6px;}
+.wk-top5-col .t5-head{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:2px;}
+.t5-row{padding:6px 0;border-bottom:1px dashed var(--line);}
+.t5-row:last-child{border-bottom:none;}
+.t5-line1{display:flex;align-items:baseline;gap:7px;}
+.t5-rank{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);min-width:20px;}
+.t5-name{font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;line-height:1.2;}
+.t5-name:hover{color:var(--gold);}
+.t5-pts{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink);margin-left:auto;white-space:nowrap;}
+.t5-line2{display:flex;align-items:center;gap:7px;margin-top:2px;margin-left:27px;font-size:11px;color:var(--ink-dim);line-height:1.35;flex-wrap:wrap;}
 .nl-excerpt{color:var(--ink-dim);font-size:13.5px;line-height:1.6;margin:6px 0 0;}
 .nl-toggle-btn{background:none;border:none;width:100%;font-family:'IBM Plex Mono',monospace;}
 
@@ -1086,7 +1103,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
 
 
     <div class="home-section">
-      <h2 class="section-title" style="margin-bottom:6px;">League Leaders</h2>
+      <h2 class="section-title" id="homeLeadersTitle" style="margin-bottom:6px;">Week 12 Positional Leaders</h2>
       <p class="section-sub" id="homeLeadersSub" style="margin-bottom:16px;"></p>
       <div id="homeLeadersGraphic"></div>
     </div>
@@ -1924,31 +1941,65 @@ function renderCountdown(){
 }
 
 // Bump this whenever the site content changes — shown in the "Updated" line on Home.
-const SITE_LAST_UPDATED = 'December 4, 2026, 11:56 AM MT';
+const SITE_LAST_UPDATED = 'December 4, 2026, 12:03 PM MT';
 
 // ================= HOME =================
 /* ===== LEADERS_GRAPHIC_DATA:BEGIN =====
-   Front-page "League Leaders" graphic (added Dec 4, 2026; redesigned the same
-   day to WEEKLY position leaders, per Sam). Every number the graphic shows
-   lives in this one object — to refresh it for a new week (or a partial
-   current week), replace the values below (week, updatedLabel,
-   positionLeaders) and nothing else needs to change; the renderer reads only
-   this object. Each entry is the highest single-week score at that position
-   for the stated week, computed from DATA.weeklyLineups across ALL lineup
-   appearances that week (starters + bench) — so a benched player can be the
-   honest leader, and the started flag tells that story. Owner = the manager
-   who held the player that week; champ = the biggest score of the four
-   (featured larger in the row). ===== */
+   Front-page "Week __ Positional Leaders" graphic (added Dec 4, 2026;
+   weekly redesign, retitle and Top 5 lists added the same day, per Sam).
+   Every number the graphic shows lives in this one object — to refresh it
+   for a new week (or a partial current week), replace the values below
+   (week, updatedLabel, positionLeaders, positionTop5) and nothing else
+   needs to change; the renderer reads only this object. positionLeaders =
+   the highest single-week score at QB/RB/WR/TE for the stated week,
+   computed from DATA.weeklyLineups across ALL lineup appearances that
+   week (starters + bench) — so a benched player can be the honest leader,
+   and the started flag tells that story. positionTop5 = the full Top 5 at
+   each position for the same week (same computation); ranks 2–5 render
+   as the compact lists under the big boxes. Owner = the manager who held
+   the player that week; champ = the biggest score of the four #1s
+   (featured larger in the row). The section heading is set from `week`:
+   "Week N Positional Leaders". ===== */
 const LEADERS_GRAPHIC_2026 = {
   season: 2026,
   week: 12,
-  updatedLabel: 'December 4, 2026, 11:56 AM MT',
+  updatedLabel: 'December 4, 2026, 12:03 PM MT',
   positionLeaders: [
     {position:'QB', player:'Dak Prescott', key:'dak prescott', points:25.54, ownerId:'kaden-smith', ownerName:'Kaden Smith', ownerTeam:'JadenSmith99', started:true, champ:false},
     {position:'RB', player:'Jahmyr Gibbs', key:'jahmyr gibbs', points:48.2, ownerId:'chase-potter', ownerName:'Chase Potter', ownerTeam:'Lamb Chops', started:true, champ:true},
     {position:'WR', player:'DeVonta Smith', key:'devonta smith', points:43, ownerId:'britton-anderson', ownerName:'Britton Anderson', ownerTeam:'Dojah', started:true, champ:false},
     {position:'TE', player:'Trey McBride', key:'trey mcbride', points:18.7, ownerId:'carston-christensen', ownerName:'Carston Christensen', ownerTeam:'Ascension', started:true, champ:false}
-  ]
+  ],
+  positionTop5: {
+    QB: [
+      {rank:1, player:'Dak Prescott', key:'dak prescott', points:25.54, ownerId:'kaden-smith', ownerName:'Kaden Smith', ownerTeam:'JadenSmith99', started:true},
+      {rank:2, player:'Caleb Williams', key:'caleb williams', points:25.3, ownerId:'oliver-iverson', ownerName:'Oliver Iverson', ownerTeam:'Auto', started:true},
+      {rank:3, player:'C.J. Stroud', key:'cj stroud', points:24.54, ownerId:'garrett-larson', ownerName:'Garrett Larson', ownerTeam:'Team Larson', started:true},
+      {rank:4, player:'Joe Burrow', key:'joe burrow', points:19.14, ownerId:'gavin-chowen', ownerName:'Gavin Chowen', ownerTeam:'Team Chowen', started:true},
+      {rank:5, player:'Deshaun Watson', key:'deshaun watson', points:17.4, ownerId:'sam-trusty', ownerName:'Sam Trusty', ownerTeam:'Sammoth.ai', started:true}
+    ],
+    RB: [
+      {rank:1, player:'Jahmyr Gibbs', key:'jahmyr gibbs', points:48.2, ownerId:'chase-potter', ownerName:'Chase Potter', ownerTeam:'Lamb Chops', started:true},
+      {rank:2, player:'Chuba Hubbard', key:'chuba hubbard', points:44, ownerId:'chase-potter', ownerName:'Chase Potter', ownerTeam:'Lamb Chops', started:true},
+      {rank:3, player:'Rhamondre Stevenson', key:'rhamondre stevenson', points:42, ownerId:'jeffrey-taylor', ownerName:'Jeffrey Taylor', ownerTeam:'DarrynWaynePeterson', started:true},
+      {rank:4, player:'Javonte Williams', key:'javonte williams', points:33.3, ownerId:'kaden-smith', ownerName:'Kaden Smith', ownerTeam:'JadenSmith99', started:true},
+      {rank:5, player:'Jonathan Taylor', key:'jonathan taylor', points:32.9, ownerId:'brandon-evans', ownerName:'Brandon Evans', ownerTeam:'Shire King', started:true}
+    ],
+    WR: [
+      {rank:1, player:'DeVonta Smith', key:'devonta smith', points:43, ownerId:'britton-anderson', ownerName:'Britton Anderson', ownerTeam:'Dojah', started:true},
+      {rank:2, player:'Jaxon Smith-Njigba', key:'jaxon smith-njigba', points:26.8, ownerId:'carston-christensen', ownerName:'Carston Christensen', ownerTeam:'Ascension', started:true},
+      {rank:3, player:'Carnell Tate', key:'carnell tate', points:22.1, ownerId:'jeffrey-taylor', ownerName:'Jeffrey Taylor', ownerTeam:'DarrynWaynePeterson', started:true},
+      {rank:4, player:'Zay Flowers', key:'zay flowers', points:22, ownerId:'brandon-evans', ownerName:'Brandon Evans', ownerTeam:'Shire King', started:true},
+      {rank:5, player:'Amon-Ra St. Brown', key:'amon-ra st brown', points:21.6, ownerId:'jeffrey-taylor', ownerName:'Jeffrey Taylor', ownerTeam:'DarrynWaynePeterson', started:true}
+    ],
+    TE: [
+      {rank:1, player:'Trey McBride', key:'trey mcbride', points:18.7, ownerId:'carston-christensen', ownerName:'Carston Christensen', ownerTeam:'Ascension', started:true},
+      {rank:2, player:'Michael Mayer', key:'michael mayer', points:18.3, ownerId:'kaden-smith', ownerName:'Kaden Smith', ownerTeam:'JadenSmith99', started:true},
+      {rank:3, player:'T.J. Hockenson', key:'tj hockenson', points:18.3, ownerId:'sam-trusty', ownerName:'Sam Trusty', ownerTeam:'Sammoth.ai', started:true},
+      {rank:4, player:'Sam LaPorta', key:'sam laporta', points:14.4, ownerId:'oliver-iverson', ownerName:'Oliver Iverson', ownerTeam:'Auto', started:true},
+      {rank:5, player:'George Kittle', key:'george kittle', points:13.5, ownerId:'britton-anderson', ownerName:'Britton Anderson', ownerTeam:'Dojah', started:true}
+    ]
+  }
 };
 /* ===== LEADERS_GRAPHIC_DATA:END ===== */
 
@@ -1959,6 +2010,11 @@ function leaderStartBadge(e, week){
   return e.started
     ? `<span class="start-badge started">Started Wk ${week}</span>`
     : `<span class="start-badge bench">Benched Wk ${week}</span>`;
+}
+function leaderStartBadgeMini(e){
+  return e.started
+    ? `<span class="start-badge mini started">Started</span>`
+    : `<span class="start-badge mini bench">Benched</span>`;
 }
 function leaderOwnerHtml(e){
   return `<span class="lo-name" onclick="showView('organization');openFranchise('${e.ownerId}')">${e.ownerName}</span> &middot; ${e.ownerTeam}`;
@@ -1971,8 +2027,10 @@ function renderHomeLeadersWidget(){
   const el = document.getElementById('homeLeadersGraphic');
   if(!el) return;
   const L = LEADERS_GRAPHIC_2026;
+  const titleEl = document.getElementById('homeLeadersTitle');
+  if(titleEl) titleEl.textContent = `Week ${L.week} Positional Leaders`;
   const sub = document.getElementById('homeLeadersSub');
-  if(sub) sub.textContent = `The highest score at every position in Week ${L.week} \u2014 the week's #1 QB, RB, WR and TE.`;
+  if(sub) sub.textContent = `The highest score at every position in Week ${L.week} \u2014 the week's #1 QB, RB, WR and TE, with the rest of each position's Top 5 underneath.`;
   // Champ = the flagged entry; fall back to the biggest score of the four.
   let champIdx = L.positionLeaders.findIndex(e=>e.champ);
   if(champIdx < 0){
@@ -1992,8 +2050,21 @@ function renderHomeLeadersWidget(){
       <div class="wlb-badge">${leaderStartBadge(e, L.week)}</div>
     </div>`;
   }).join('');
+  const top5Cols = L.positionLeaders.map((e)=>{
+    const rest = (((L.positionTop5 || {})[e.position]) || []).filter(x=>x.rank > 1);
+    const rows = rest.map(x=>`
+    <div class="t5-row">
+      <div class="t5-line1"><span class="t5-rank">#${x.rank}</span><span class="t5-name" onclick="openLeaderPlayer('${x.key}')">${x.player}</span><span class="t5-pts">${x.points.toFixed(2)}</span></div>
+      <div class="t5-line2">${leaderOwnerHtml(x)}${leaderStartBadgeMini(x)}</div>
+    </div>`).join('');
+    return `
+    <div class="wk-top5-col">
+      <div class="t5-head" style="color:${leaderPosColor(e.position)};">${e.position} &middot; Ranks 2&ndash;5</div>${rows}
+    </div>`;
+  }).join('');
   el.innerHTML = `
     <div class="wk-leaders-row champ-${champIdx}">${boxes}</div>
+    <div class="wk-top5-row champ-${champIdx}">${top5Cols}</div>
     <div class="leaders-stamp">Week ${L.week} &middot; Last updated ${L.updatedLabel}</div>`;
 }
 
