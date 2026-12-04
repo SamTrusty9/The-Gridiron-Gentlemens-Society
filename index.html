@@ -1045,6 +1045,131 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
   .avatar-grid{grid-template-columns:repeat(2,1fr);}
 }
 </style>
+<style>
+/* ============================================================
+   MOBILE RESPONSIVENESS FIXES — TEST BUILD 2026-12-04
+   Everything below lives inside max-width media queries, so
+   desktop rendering (>860px) is completely untouched.
+   ============================================================ */
+@media (max-width:860px){
+  /* --- Tables: stop forcing a 640px floor on every table.
+         Tables now size to their real content: narrow ones
+         (rules, medals, weekly scores) fit the phone outright;
+         genuinely wide ones still scroll inside .table-scroll,
+         but only as far as their content actually needs. --- */
+  .table-scroll table{min-width:0;}
+  table{font-size:12.5px;}
+  th{padding:7px 8px;font-size:10px;}
+  td{padding:8px 8px;}
+  .standings-compact table{font-size:13px;}
+  .standings-compact th{padding:8px 9px;}
+  .standings-compact td{padding:8px 9px;}
+  .table-scroll.big-table table{font-size:15.5px;min-width:0;}
+  .table-scroll.big-table th{font-size:11px;padding:10px 12px;}
+  .table-scroll.big-table td{padding:12px 12px;}
+  /* soft right-edge shadow so a scrollable table reads as scrollable */
+  .table-scroll{box-shadow:inset -26px 0 26px -26px rgba(0,0,0,0.9);}
+
+  /* --- Franchise Schedule tab: its table was the one table NOT
+         wrapped in .table-scroll, so it blew the whole page out
+         to ~694px. Give its container the same internal scroll. --- */
+  #detailScheduleTable{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;
+    box-shadow:inset -26px 0 26px -26px rgba(0,0,0,0.9);}
+  #detailScheduleTable table{min-width:520px;}
+
+  /* --- Records / Hall of Fame highlight cards: two 84px photos
+         per card made each card ~210px min-content, so the 2-col
+         grid forced the page to ~461px. Let columns shrink and
+         trim the photos. --- */
+  .hof-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hof-highlight-photo{width:62px;height:62px;font-size:19px;}
+  .hof-highlight-value{font-size:21px;}
+  .hof-highlight-card{padding:16px 10px;}
+
+  /* --- Divisions: keep the record line on one line --- */
+  .division-member .dm-stats{white-space:nowrap;font-size:12.5px;flex-shrink:0;}
+  .division-member .dm-rank{margin-right:7px;}
+
+  /* --- Player detail: position/rank tag wrapped with a broken
+         pill background at the screen edge --- */
+  .player-detail-pos-tag{display:inline-block;margin-left:0;margin-top:8px;}
+
+  /* --- Nav dropdowns: keep menus on screen --- */
+  nav.tabs .nav-dropdown-menu{max-width:82vw;}
+  nav.tabs .nav-dropdown:last-child .nav-dropdown-menu{left:auto;right:0;}
+
+  /* --- Grid min-content guard: a grid column can't shrink below
+         its widest unbreakable content by default, so one long
+         number (e.g. "$1,051.34" in the home gambling widget)
+         could push a 2-col grid past the screen on narrow phones.
+         Same column counts as before — just allowed to shrink. --- */
+  .stat-strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .home-gamble-dash{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .gamble-dash{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .h2h-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .detail-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .medal-legend{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .medal-cards-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .sched-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .menu-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .profile-tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .fr-stat-row{grid-template-columns:repeat(3,minmax(0,1fr));}
+
+  /* --- Countdown card: a little less padding on small screens --- */
+  .countdown-card{padding:20px 18px;}
+
+  /* --- Standings chart tooltip: don't run off the edge --- */
+  .sc-tooltip{max-width:72vw;}
+
+  /* --- Hall of Fame modal: breathe less on phones --- */
+  .hof-modal{padding:22px 18px;}
+  .hof-modal-overlay{padding:12px;}
+}
+@media (max-width:480px){
+  /* --- Hall of Fame highlights: one clean column --- */
+  .hof-highlight-grid{grid-template-columns:1fr;}
+  .hof-highlight-photo{width:76px;height:76px;font-size:24px;}
+  .avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+
+  /* --- Gambling numbers: fit the shrunken boxes --- */
+  .home-gamble-dash .gd-box .num{font-size:25px;}
+  .home-gamble-dash .gd-box{padding:18px 8px;}
+  .gamble-dash .gd-box .num{font-size:20px;}
+
+  /* --- Tighter page gutters --- */
+  .wrap{padding:0 16px;}
+  .topbar-inner{padding:12px 16px;}
+  main{padding:30px 0 70px;}
+  .card{padding:16px;}
+  .division-card{padding:20px;}
+  .widget-card{padding:16px;}
+  .player-season-block{padding:16px;}
+  .hero{padding:44px 0 30px;margin-bottom:32px;}
+
+  /* --- Tap targets --- */
+  nav.tabs button{padding:10px 12px;}
+  .pill{padding:10px 16px;}
+  .profile-tab{padding:15px 8px;font-size:15px;}
+  .back-link{padding:6px 0;}
+
+  /* --- Type trims where desktop sizes crowd a phone --- */
+  .detail-name{font-size:29px;}
+  .draft-order-row .do-name{font-size:20px;}
+  .draft-mega-title{font-size:clamp(38px,11vw,48px);}
+  .explore-title{font-size:clamp(36px,10vw,44px);}
+  .fr-static-stat{padding:12px 6px;}
+  .fr-static-stat .fss-val{font-size:16.5px;}
+  .countdown-card .cd-unit{min-width:56px;padding:8px 10px;}
+  .countdown-card .cd-unit .cd-num{font-size:22px;}
+  .countdown-card .cd-label-block .cd-title{font-size:20px;}
+  .motw-photo{width:80px;height:80px;font-size:25px;}
+  .rivalry-detail-avatar{width:min(280px,78vw);}
+  .pb-col{min-width:0;}
+  .profile-overview-facts{min-width:0;width:100%;}
+  .record-line .rl-label{max-width:50%;}
+}
+</style>
 </head>
 <body>
 
